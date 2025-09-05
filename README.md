@@ -220,6 +220,7 @@ carPooling/
    ```bash
    # Clean and rebuild
    ./mvnw clean install
+   or mvn clean install
    ```
 
 4. **Template not found errors**
@@ -236,9 +237,7 @@ carPooling/
 - Route optimization
 - Mobile responsiveness improvements
 
-## 📝 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
+- currenlty working on integrating a rag based chatbot to the project 
 
 ## 🤝 Contributing
 
@@ -250,8 +249,9 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 ## 📞 Support
 
-For support and questions, please contact the development team or create an issue in the repository.
+For support and questions, please contact me via kirandeepreddy04@gmail.com
 
 ---
+
 
 **Happy Carpooling! 🚗💨** 
