@@ -1,0 +1,39 @@
+<!-- Chatbot icon and chat window for all pages. Place this in your base layout, e.g. templates/fragments/footer.html or directly in templates/dashboard/index.html for demo. -->
+<div id="chatbot-icon" style="position:fixed;bottom:20px;right:20px;z-index:1000;cursor:pointer;">
+  <img src="https://cdn-icons-png.flaticon.com/512/4712/4712035.png" width="60" alt="Chatbot" />
+</div>
+<div id="chatbot-window" style="display:none;position:fixed;bottom:90px;right:20px;width:350px;height:400px;background:#fff;border:1px solid #ccc;z-index:1001;box-shadow:0 2px 8px #888;border-radius:8px;">
+  <div id="chatbot-messages" style="height:340px;overflow-y:auto;padding:10px;font-size:15px;"></div>
+  <div style="display:flex;align-items:center;padding:5px;">
+    <input id="chatbot-input" type="text" style="flex:1;margin-right:5px;" placeholder="Ask me anything about carpooling..." />
+    <button onclick="sendChatbot()" style="padding:4px 10px;">Send</button>
+  </div>
+</div>
+<script>
+document.getElementById('chatbot-icon').onclick = function() {
+  var win = document.getElementById('chatbot-window');
+  win.style.display = win.style.display === 'none' ? 'block' : 'none';
+};
+function sendChatbot() {
+  var input = document.getElementById('chatbot-input');
+  var msg = input.value;
+  if (!msg) return;
+  var messages = document.getElementById('chatbot-messages');
+  messages.innerHTML += `<div><b>You:</b> ${msg}</div>`;
+  fetch('http://localhost:5000/ask', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    credentials: 'include',
+    body: JSON.stringify({question: msg})
+  })
+  .then(res => res.json())
+  .then(data => {
+    messages.innerHTML += `<div><b>Bot:</b> ${data.answer || data}</div>`;
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+  })
+  .catch(() => {
+    messages.innerHTML += `<div><b>Bot:</b> Sorry, the chatbot is unavailable.</div>`;
+  });
+}
+</script>

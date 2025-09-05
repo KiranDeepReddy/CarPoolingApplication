@@ -1,0 +1,3 @@
+flask
+flask-cors
+# Add your RAG dependencies here, e.g. langchain, transformers, etc.

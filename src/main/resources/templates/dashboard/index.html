@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarPooling Dashboard</title>
+    <link rel="stylesheet" href="/css/dashboard.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1><i class="fas fa-car"></i> CarPooling</h1>
+            <div class="nav-links">
+                <button class="nav-btn active" onclick="showSection('create-ride')">
+                    <i class="fas fa-plus-circle"></i> Create Ride
+                </button>
+                <button class="nav-btn" onclick="showSection('find-rides')">
+                    <i class="fas fa-search"></i> Find Rides
+                </button>
+                <button class="nav-btn" onclick="showSection('my-rides')">
+                    <i class="fas fa-list"></i> My Rides
+                </button>
+                <button class="nav-btn" onclick="showSection('notifications')">
+                    <i class="fas fa-bell"></i> Notifications
+                    <span id="notificationBadge" class="notification-badge" style="display: none;">0</span>
+                </button>
+                <button class="nav-btn" onclick="showSection('alerts')">
+                    <i class="fas fa-bell-slash"></i> Ride Alerts
+                </button>
+                <button class="nav-btn" onclick="showSection('chats')">
+                    <i class="fas fa-comments"></i> Messages
+                </button>
+                <button class="nav-btn logout" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Create Ride Section -->
+        <section id="create-ride" class="section active">
+            <div class="section-header">
+                <h2><i class="fas fa-plus-circle"></i> Create a New Ride</h2>
+                <p>Share your journey and help others reach their destination</p>
+            </div>
+            <div class="form-container">
+                <form id="createRideForm" class="ride-form">
+                    <div class="form-group">
+                        <label for="origin"><i class="fas fa-map-marker-alt"></i> From</label>
+                        <input type="text" id="origin" name="origin" placeholder="Enter starting location" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="destination"><i class="fas fa-flag-checkered"></i> To</label>
+                        <input type="text" id="destination" name="destination" placeholder="Enter destination" required>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="departureTime"><i class="fas fa-clock"></i> Departure Time</label>
+                            <input type="datetime-local" id="departureTime" name="departureTime" required min="">
+                        </div>
+                        <div class="form-group">
+                            <label for="availableSeats"><i class="fas fa-users"></i> Available Seats</label>
+                            <input type="number" id="availableSeats" name="availableSeats" min="1" max="8" placeholder="1-8" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="price"><i class="fas fa-dollar-sign"></i> Price (optional)</label>
+                            <input type="number" id="price" name="price" step="0.01" placeholder="0.00">
+                        </div>
+                        <div class="form-group">
+                            <label for="priceType"><i class="fas fa-tag"></i> Price Type</label>
+                            <select id="priceType" name="priceType">
+                                <option value="PER_PERSON">Per Person</option>
+                                <option value="TOTAL_SPLIT">Total (Split among passengers)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Route with stops -->
+                    <div class="form-group">
+                        <label for="routeStops"><i class="fas fa-route"></i> Route Stops (optional)</label>
+                        <textarea id="routeStops" name="routeStops" placeholder="Enter intermediate stops (e.g., City Center, Mall, Airport)" rows="2"></textarea>
+                        <small>Separate multiple stops with commas</small>
+                    </div>
+                    
+                    <!-- Vehicle Details -->
+                    <h3 style="margin-top: 2rem; color: #667eea;"><i class="fas fa-car"></i> Vehicle Details</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="vehicleNumber"><i class="fas fa-id-card"></i> Vehicle Number</label>
+                            <input type="text" id="vehicleNumber" name="vehicleNumber" placeholder="e.g., ABC-123" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="vehicleModel"><i class="fas fa-car-side"></i> Vehicle Model</label>
+                            <input type="text" id="vehicleModel" name="vehicleModel" placeholder="e.g., Honda Civic" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="vehicleColor"><i class="fas fa-palette"></i> Vehicle Color</label>
+                        <input type="text" id="vehicleColor" name="vehicleColor" placeholder="e.g., White" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description"><i class="fas fa-info-circle"></i> Description (optional)</label>
+                        <textarea id="description" name="description" placeholder="Any additional information about the ride"></textarea>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-plus"></i> Create Ride
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Find Rides Section -->
+        <section id="find-rides" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-search"></i> Find Available Rides</h2>
+                <p>Search for rides that match your travel plans</p>
+            </div>
+            <div class="form-container">
+                <form id="findRidesForm" class="ride-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="findOrigin"><i class="fas fa-map-marker-alt"></i> From</label>
+                            <input type="text" id="findOrigin" name="origin" placeholder="Enter starting location" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="findDestination"><i class="fas fa-flag-checkered"></i> To</label>
+                            <input type="text" id="findDestination" name="destination" placeholder="Enter destination" required>
+                        </div>
+                    </div>
+                    
+                    <!-- Date Flexibility Options -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="travelDate"><i class="fas fa-calendar"></i> Travel Date (optional)</label>
+                            <input type="date" id="travelDate" name="travelDate" placeholder="Select preferred date">
+                        </div>
+                        <div class="form-group">
+                            <label for="dateFlexibility"><i class="fas fa-clock"></i> Date Flexibility</label>
+                            <select id="dateFlexibility" name="dateFlexibility">
+                                <option value="0">Exact date only</option>
+                                <option value="1" selected>±1 day</option>
+                                <option value="3">±3 days</option>
+                                <option value="7">±1 week</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-search"></i> Search Rides
+                    </button>
+                </form>
+            </div>
+            <div id="ridesList" class="rides-list"></div>
+        </section>
+
+        <!-- My Rides Section -->
+        <section id="my-rides" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-list"></i> My Rides & Bookings</h2>
+                <p>Manage your created rides and your bookings</p>
+            </div>
+            
+            <!-- Tabs for My Rides and My Bookings -->
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('created-rides', this)">
+                    <i class="fas fa-car"></i> My Created Rides
+                </button>
+                <button class="tab-btn" onclick="showTab('my-bookings', this)">
+                    <i class="fas fa-ticket-alt"></i> My Bookings
+                </button>
+            </div>
+            
+            <!-- Created Rides Tab Content -->
+            <div id="created-rides" class="tab-content active">
+                <div id="myRidesList" class="rides-list"></div>
+            </div>
+            
+            <!-- My Bookings Tab Content -->
+            <div id="my-bookings" class="tab-content">
+                <div id="myBookingsList" class="bookings-list"></div>
+            </div>
+        </section>
+
+        <!-- Notifications Section -->
+        <section id="notifications" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-bell"></i> Notifications</h2>
+                <p>Stay updated with booking requests and confirmations</p>
+                <button class="btn-secondary" onclick="markAllNotificationsRead()">
+                    <i class="fas fa-check-double"></i> Mark All Read
+                </button>
+            </div>
+            <div id="notificationsList" class="notifications-list"></div>
+            <div id="pendingBookingsList" class="pending-bookings">
+                <h3><i class="fas fa-clock"></i> Pending Booking Requests</h3>
+                <div id="pendingBookingsContent"></div>
+            </div>
+        </section>
+
+        <!-- Ride Alerts Section -->
+        <section id="alerts" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-bell-slash"></i> Ride Alerts</h2>
+                <p>Get notified when rides become available for your preferred routes</p>
+            </div>
+            
+            <!-- Create Alert Form -->
+            <div class="form-container">
+                <h3><i class="fas fa-plus"></i> Create New Alert</h3>
+                <form id="createAlertForm" class="ride-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alertOrigin"><i class="fas fa-map-marker-alt"></i> From</label>
+                            <input type="text" id="alertOrigin" name="origin" placeholder="Enter starting location" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="alertDestination"><i class="fas fa-flag-checkered"></i> To</label>
+                            <input type="text" id="alertDestination" name="destination" placeholder="Enter destination" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-bell"></i> Create Alert
+                    </button>
+                </form>
+            </div>
+            
+            <!-- My Alerts List -->
+            <div class="alerts-section">
+                <h3><i class="fas fa-list"></i> My Active Alerts</h3>
+                <div id="alertsList" class="alerts-list"></div>
+            </div>
+        </section>
+
+        <!-- Messages/Chat Section -->
+        <section id="chats" class="section">
+            <div class="section-header">
+                <h2><i class="fas fa-comments"></i> Messages</h2>
+                <p>Chat with ride creators and passengers</p>
+            </div>
+            
+            <div id="chatsList" class="chats-list">
+                <div class="no-chats">
+                    <i class="fas fa-info-circle"></i> No active conversations. Start chatting when you book a ride!
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Edit Ride Modal -->
+    <div id="editRideModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-edit"></i> Edit Ride</h3>
+                <span class="close" onclick="closeModal('editRideModal')">&times;</span>
+            </div>
+            <form id="editRideForm" class="ride-form">
+                <input type="hidden" id="editRideId" name="id">
+                <div class="form-group">
+                    <label for="editOrigin"><i class="fas fa-map-marker-alt"></i> From</label>
+                    <input type="text" id="editOrigin" name="origin" placeholder="Enter starting location" required>
+                </div>
+                <div class="form-group">
+                    <label for="editDestination"><i class="fas fa-flag-checkered"></i> To</label>
+                    <input type="text" id="editDestination" name="destination" placeholder="Enter destination" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editDepartureTime"><i class="fas fa-clock"></i> Departure Time</label>
+                        <input type="datetime-local" id="editDepartureTime" name="departureTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editAvailableSeats"><i class="fas fa-users"></i> Available Seats</label>
+                        <input type="number" id="editAvailableSeats" name="availableSeats" min="1" max="8" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editPrice"><i class="fas fa-dollar-sign"></i> Price (optional)</label>
+                    <input type="number" id="editPrice" name="price" step="0.01" placeholder="0.00">
+                </div>
+                <div class="form-group">
+                    <label for="editPriceType"><i class="fas fa-tag"></i> Price Type</label>
+                    <select id="editPriceType" name="priceType">
+                        <option value="PER_PERSON">Per Person</option>
+                        <option value="TOTAL_SPLIT">Total (Split among passengers)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editDescription"><i class="fas fa-info-circle"></i> Description (optional)</label>
+                    <textarea id="editDescription" name="description" placeholder="Any additional information about the ride"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('editRideModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-save"></i> Update Ride
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Book Ride Modal -->
+    <div id="bookRideModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-check"></i> Book Ride</h3>
+                <span class="close" onclick="closeModal('bookRideModal')">&times;</span>
+            </div>
+            <div id="bookRideDetails" class="ride-details-modal"></div>
+            <form id="bookRideForm" class="ride-form">
+                <input type="hidden" id="bookRideId" name="rideId">
+                <div class="form-group">
+                    <label for="seatsRequested"><i class="fas fa-users"></i> Number of Seats</label>
+                    <input type="number" id="seatsRequested" name="seatsRequested" min="1" max="1" required>
+                    <small id="availableSeatsText">Available seats: </small>
+                </div>
+                
+                <!-- Flexible pickup and drop locations -->
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Pickup Location</label>
+                    <select id="pickupLocation" name="pickupLocation">
+                        <option value="">Same as ride origin</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-flag-checkered"></i> Drop Location</label>
+                    <select id="dropLocation" name="dropLocation">
+                        <option value="">Same as ride destination</option>
+                    </select>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('bookRideModal')">Cancel</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-check"></i> Confirm Booking
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Chat Modal -->
+    <div id="chatModal" class="modal">
+        <div class="modal-content chat-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-comments"></i> Chat with <span id="chatWithUser"></span></h3>
+                <span class="close" onclick="closeModal('chatModal')">&times;</span>
+            </div>
+            <div class="chat-container">
+                <div id="chatMessages" class="chat-messages"></div>
+                <form id="chatForm" class="chat-form">
+                    <input type="hidden" id="chatRideId" name="rideId">
+                    <input type="hidden" id="chatReceiverId" name="receiverId">
+                    <div class="chat-input-container">
+                        <input type="text" id="chatMessage" name="message" placeholder="Type your message..." required>
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-paper-plane"></i> Send
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUserId = null;
+
+        // Get current user info
+        async function getCurrentUser() {
+            try {
+                const response = await fetch('/auth/current-user');
+                if (response.ok) {
+                    const user = await response.json();
+                    currentUserId = user.id;
+                } else {
+                    console.error('Failed to get current user');
+                }
+            } catch (error) {
+                console.error('Error getting current user:', error);
+            }
+        }
+
+        // Initialize current user when page loads
+        getCurrentUser();
+
+        // Navigation functionality
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+            
+            // Load section-specific data
+            if (sectionId === 'notifications') {
+                loadNotifications();
+                loadPendingBookings();
+                // Mark badge as read when viewing notifications
+                updateNotificationBadge();
+            } else if (sectionId === 'my-rides') {
+                loadMyRides();
+                loadMyBookings();
+            } else if (sectionId === 'alerts') {
+                loadAlerts();
+            } else if (sectionId === 'chats') {
+                loadChats();
+            }
+        }
+
+        // Tab functionality
+        function showTab(tabId, buttonElement) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabId).classList.add('active');
+            
+            // Add active class to clicked button
+            buttonElement.classList.add('active');
+            
+            // Load data for the selected tab
+            if (tabId === 'my-bookings') {
+                loadMyBookings();
+            }
+        }
+
+        // Create Ride Form Handler
+        document.getElementById('createRideForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const rideData = Object.fromEntries(formData.entries());
+
+            // Validate departure time is not in the past
+            const departureTime = new Date(rideData.departureTime);
+            const now = new Date();
+            
+            if (departureTime <= now) {
+                showNotification('Departure time must be in the future. Please select a valid date and time.', 'error');
+                return;
+            }
+            
+            // Convert route stops to array if provided
+            if (rideData.routeStops) {
+                rideData.routeStops = JSON.stringify(rideData.routeStops.split(',').map(stop => stop.trim()).filter(stop => stop));
+            }
+
+            console.log('Submitting ride data:', rideData);
+
+            try {
+                const response = await fetch('/rides/create', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(rideData)
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Success result:', result);
+                    showNotification('Ride created successfully!', 'success');
+                    event.target.reset();
+                    loadMyRides(); // Refresh my rides
+                } else {
+                    const errorText = await response.text();
+                    console.error('Error response:', errorText);
+                    showNotification(`Failed to create ride: ${response.status} - ${errorText}`, 'error');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showNotification(`Network error: ${error.message}`, 'error');
+            }
+        });
+
+        // Find Rides Form Handler
+        document.getElementById('findRidesForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const queryParams = new URLSearchParams(formData).toString();
+
+            console.log('Finding rides with params:', queryParams);
+
+            try {
+                // Use the new endpoint that supports intermediate stops
+                const response = await fetch(`/rides/find-with-stops?${queryParams}`);
+                if (response.ok) {
+                    const rides = await response.json();
+                    console.log('Found rides:', rides);
+                    displayRides(rides, 'ridesList');
+                } else {
+                    const errorText = await response.text();
+                    console.error('Find rides error:', errorText);
+                    showNotification(`Failed to find rides: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showNotification(`Network error: ${error.message}`, 'error');
+            }
+        });
+
+        // Load My Rides
+        async function loadMyRides() {
+            console.log('Loading my rides...');
+            try {
+                const response = await fetch(`/rides/my`);
+                if (response.ok) {
+                    const rides = await response.json();
+                    console.log('My rides:', rides);
+                    displayMyRides(rides, 'myRidesList');
+                } else {
+                    const errorText = await response.text();
+                    console.error('Load my rides error:', errorText);
+                    document.getElementById('myRidesList').innerHTML = '<div class="no-rides">Failed to load rides.</div>';
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showNotification('Failed to load your rides.', 'error');
+            }
+        }
+
+        // Display rides function
+        async function displayRides(rides, containerId) {
+            const container = document.getElementById(containerId);
+            if (rides.length === 0) {
+                const formData = new FormData(document.getElementById('findRidesForm'));
+                const origin = formData.get('origin');
+                const destination = formData.get('destination');
+                
+                container.innerHTML = `
+                    <div class="no-rides">
+                        <i class="fas fa-info-circle"></i> No rides available for this route.
+                        <div class="alert-suggestion">
+                            <p>Would you like to be notified when rides become available for this route?</p>
+                            <button class="btn-primary" onclick="createAlertFromSearch('${origin}', '${destination}')">
+                                <i class="fas fa-bell"></i> Create Alert
+                            </button>
+                        </div>
+                    </div>`;
+                return;
+            }
+
+            // Get available seats for each ride
+            const ridesWithSeats = await Promise.all(rides.map(async (ride) => {
+                try {
+                    const response = await fetch(`/bookings/ride/${ride.id}/available-seats`);
+                    if (response.ok) {
+                        const availableSeats = await response.json();
+                        return { ...ride, actualAvailableSeats: availableSeats };
+                    }
+                } catch (error) {
+                    console.error('Error fetching available seats:', error);
+                }
+                return { ...ride, actualAvailableSeats: ride.availableSeats };
+            }));
+
+            const ridesHtml = ridesWithSeats.map(ride => `
+                <div class="ride-card">
+                    <div class="ride-header">
+                        <span class="route">
+                            <i class="fas fa-map-marker-alt"></i> ${ride.origin} 
+                            <i class="fas fa-arrow-right"></i> 
+                            <i class="fas fa-flag-checkered"></i> ${ride.destination}
+                        </span>
+                        <span class="seats">
+                            <i class="fas fa-users"></i> ${ride.actualAvailableSeats} seats available
+                        </span>
+                    </div>
+                    <div class="ride-details">
+                        <span class="time">
+                            <i class="fas fa-clock"></i> ${new Date(ride.departureTime).toLocaleString()}
+                        </span>
+                        ${ride.price ? `<span class="price">
+                            <i class="fas fa-dollar-sign"></i> $${ride.price} 
+                            ${ride.priceType === 'PER_PERSON' ? '(per person)' : '(total split)'}
+                        </span>` : ''}
+                        
+                        <!-- Vehicle Details -->
+                        <div class="vehicle-info">
+                            <strong><i class="fas fa-car"></i> Vehicle:</strong> 
+                            ${ride.vehicleModel || 'Not specified'} 
+                            ${ride.vehicleColor ? `(${ride.vehicleColor})` : ''} 
+                            ${ride.vehicleNumber ? `- ${ride.vehicleNumber}` : ''}
+                        </div>
+                        
+                        <!-- Route Stops -->
+                        ${ride.routeStops ? `<div class="route-stops">
+                            <strong><i class="fas fa-route"></i> Full Route:</strong><br>
+                            <div class="route-path">
+                                ${ride.origin} ${JSON.parse(ride.routeStops).length > 0 ? '→ ' + JSON.parse(ride.routeStops).join(' → ') + ' →' : '→'} ${ride.destination}
+                            </div>
+                        </div>` : `<div class="route-stops">
+                            <strong><i class="fas fa-route"></i> Route:</strong> ${ride.origin} → ${ride.destination}
+                        </div>`}
+                        
+                        <div class="ride-contact">
+                            <strong>Contact:</strong> ${ride.user.fullName} (${ride.user.email})
+                            ${ride.user.phoneNumber ? `| Phone: ${ride.user.phoneNumber}` : ''}
+                        </div>
+                        
+                        <div class="ride-actions">
+                            <button class="btn-info" onclick="openChat(${ride.id}, ${ride.user.id}, '${ride.user.fullName}')">
+                                <i class="fas fa-comments"></i> Chat
+                            </button>
+                            ${ride.actualAvailableSeats > 0 ? 
+                                `<button class="btn-secondary" onclick="bookRide(${ride.id})">
+                                    <i class="fas fa-check"></i> Book Ride
+                                </button>` : 
+                                `<button class="btn-secondary" disabled>
+                                    <i class="fas fa-times"></i> Full
+                                </button>`
+                            }
+                        </div>
+                    </div>
+                    ${ride.description ? `<div class="ride-description">${ride.description}</div>` : ''}
+                </div>
+            `).join('');
+            
+            container.innerHTML = ridesHtml;
+        }
+
+        // Display my rides function
+        function displayMyRides(rides, containerId) {
+            const container = document.getElementById(containerId);
+            if (rides.length === 0) {
+                container.innerHTML = '<div class="no-rides"><i class="fas fa-info-circle"></i> You haven\'t created any rides yet.</div>';
+                return;
+            }
+
+            const ridesHtml = rides.map(ride => `
+                <div class="ride-card my-ride">
+                    <div class="ride-header">
+                        <span class="route">
+                            <i class="fas fa-map-marker-alt"></i> ${ride.origin} 
+                            <i class="fas fa-arrow-right"></i> 
+                            <i class="fas fa-flag-checkered"></i> ${ride.destination}
+                        </span>
+                        <span class="seats">
+                            <i class="fas fa-users"></i> ${ride.availableSeats} seats
+                        </span>
+                    </div>
+                    <div class="ride-details">
+                        <span class="time">
+                            <i class="fas fa-clock"></i> ${new Date(ride.departureTime).toLocaleString()}
+                        </span>
+                        ${ride.price ? `<span class="price">
+                            <i class="fas fa-dollar-sign"></i> $${ride.price} 
+                            ${ride.priceType === 'PER_PERSON' ? '(per person)' : '(total split)'}
+                        </span>` : ''}
+                        <div class="ride-actions">
+                            <button class="btn-secondary" onclick="editRide(${ride.id})">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button class="btn-danger" onclick="deleteRide(${ride.id})">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                    ${ride.description ? `<div class="ride-description">${ride.description}</div>` : ''}
+                </div>
+            `).join('');
+            
+            container.innerHTML = ridesHtml;
+        }
+
+        // Load My Bookings
+        async function loadMyBookings() {
+            console.log('Loading my bookings...');
+            try {
+                const response = await fetch('/bookings/my');
+                if (response.ok) {
+                    const bookings = await response.json();
+                    console.log('My bookings loaded:', bookings);
+                    displayMyBookings(bookings);
+                } else {
+                    console.error('Failed to load my bookings');
+                    showNotification('Failed to load your bookings.', 'error');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showNotification('Failed to load your bookings.', 'error');
+            }
+        }
+
+        // Display My Bookings
+        function displayMyBookings(bookings) {
+            const container = document.getElementById('myBookingsList');
+            
+            if (bookings.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>You haven\'t booked any rides yet. <a href="#" onclick="showSection(\'find-rides\')">Find rides</a> to get started!</p></div>';
+                return;
+            }
+
+            const bookingsHtml = bookings.map(booking => `
+                <div class="booking-card">
+                    <div class="booking-header">
+                        <h3>${booking.ride.origin} → ${booking.ride.destination}</h3>
+                        <span class="booking-status ${booking.status.toLowerCase()}">${booking.status}</span>
+                    </div>
+                    
+                    <div class="booking-ride-info">
+                        <div class="ride-details">
+                            <span class="time">
+                                <i class="fas fa-clock"></i> ${new Date(booking.ride.departureTime).toLocaleString()}
+                            </span>
+                            <span class="seats">
+                                <i class="fas fa-users"></i> ${booking.seatsBooked} seat${booking.seatsBooked > 1 ? 's' : ''} booked
+                            </span>
+                            ${booking.ride.price ? `<span class="price">
+                                <i class="fas fa-dollar-sign"></i> $${booking.ride.price} 
+                                ${booking.ride.priceType === 'PER_PERSON' ? '(per person)' : '(total split)'}
+                            </span>` : ''}
+                        </div>
+                        
+                        <!-- Vehicle Details -->
+                        <div class="booking-vehicle-info">
+                            <strong><i class="fas fa-car"></i> Vehicle Details:</strong><br>
+                            <span>${booking.ride.vehicleModel || 'Not specified'}</span>
+                            ${booking.ride.vehicleColor ? ` (${booking.ride.vehicleColor})` : ''}
+                            ${booking.ride.vehicleNumber ? ` - ${booking.ride.vehicleNumber}` : ''}
+                        </div>
+                        
+                        <!-- Pickup/Drop Information -->
+                        ${booking.pickupLocation || booking.dropLocation ? `
+                        <div class="pickup-drop-info">
+                            <strong><i class="fas fa-map-marker-alt"></i> Your Journey:</strong><br>
+                            Pickup: ${booking.pickupLocation || booking.ride.origin}<br>
+                            Drop: ${booking.dropLocation || booking.ride.destination}
+                        </div>` : ''}
+                        
+                        <!-- Route Stops -->
+                        ${booking.ride.routeStops ? `<div class="route-stops">
+                            <strong><i class="fas fa-route"></i> Route Stops:</strong> 
+                            ${JSON.parse(booking.ride.routeStops).join(' → ')}
+                        </div>` : ''}
+                        
+                        <div class="ride-contact">
+                            <strong>Driver:</strong> ${booking.ride.user.fullName} (${booking.ride.user.email})
+                            ${booking.ride.user.phoneNumber ? `<br><strong>Phone:</strong> ${booking.ride.user.phoneNumber}` : ''}
+                        </div>
+                        
+                        <div class="booking-info">
+                            <small><strong>Booked on:</strong> ${new Date(booking.bookingTime).toLocaleString()}</small>
+                        </div>
+                    </div>
+                    
+                    <div class="booking-actions">
+                        <button class="btn-info" onclick="openChat(${booking.ride.id}, ${booking.ride.user.id}, '${booking.ride.user.fullName}')">
+                            <i class="fas fa-comments"></i> Chat with Driver
+                        </button>
+                        ${booking.status === 'PENDING' || booking.status === 'CONFIRMED' ? 
+                            `<button class="btn-danger" onclick="cancelBooking(${booking.id})">
+                                <i class="fas fa-times"></i> Cancel Booking
+                            </button>` : ''
+                        }
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = bookingsHtml;
+        }
+
+        // Cancel booking function
+        async function cancelBooking(bookingId) {
+            if (!confirm('Are you sure you want to cancel this booking?')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/bookings/${bookingId}/cancel`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    showNotification('Booking cancelled successfully!', 'success');
+                    loadMyBookings(); // Refresh the list
+                } else {
+                    const errorText = await response.text();
+                    showNotification(`Failed to cancel booking: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                console.error('Error cancelling booking:', error);
+                showNotification('Error cancelling booking.', 'error');
+            }
+        }
+
+        // Book ride function
+        async function bookRide(rideId) {
+            try {
+                // Get ride details first
+                const rideResponse = await fetch(`/rides/all`);
+                if (rideResponse.ok) {
+                    const allRides = await rideResponse.json();
+                    const ride = allRides.find(r => r.id == rideId);
+                    
+                    if (ride) {
+                        // Populate pickup/drop locations
+                        populateLocationOptions(ride, 'pickupLocation', 'dropLocation');
+                    }
+                }
+                
+                // Get available seats
+                const seatsResponse = await fetch(`/bookings/ride/${rideId}/available-seats`);
+                if (seatsResponse.ok) {
+                    const availableSeats = await seatsResponse.json();
+                    
+                    if (availableSeats <= 0) {
+                        showNotification('No seats available for this ride.', 'error');
+                        return;
+                    }
+                    
+                    // Show booking modal
+                    document.getElementById('bookRideId').value = rideId;
+                    document.getElementById('seatsRequested').max = availableSeats;
+                    document.getElementById('availableSeatsText').textContent = `Available seats: ${availableSeats}`;
+                    openModal('bookRideModal');
+                } else {
+                    showNotification('Failed to check available seats.', 'error');
+                }
+            } catch (error) {
+                console.error('Error booking ride:', error);
+                showNotification('Error booking ride.', 'error');
+            }
+        }
+
+        // Function to populate location options for booking
+        function populateLocationOptions(ride, pickupSelectId, dropSelectId) {
+            const pickupSelect = document.getElementById(pickupSelectId);
+            const dropSelect = document.getElementById(dropSelectId);
+            
+            // Clear existing options except default
+            pickupSelect.innerHTML = '<option value="">Same as ride origin</option>';
+            dropSelect.innerHTML = '<option value="">Same as ride destination</option>';
+            
+            // Create full route array
+            let fullRoute = [ride.origin];
+            
+            if (ride.routeStops) {
+                try {
+                    const stops = JSON.parse(ride.routeStops);
+                    fullRoute = fullRoute.concat(stops);
+                } catch (e) {
+                    console.error('Error parsing route stops:', e);
+                }
+            }
+            
+            fullRoute.push(ride.destination);
+            
+            // Add route locations to selects
+            fullRoute.forEach((location, index) => {
+                if (index < fullRoute.length - 1) { // Don't add destination as pickup
+                    const pickupOption = document.createElement('option');
+                    pickupOption.value = location;
+                    pickupOption.textContent = location;
+                    pickupSelect.appendChild(pickupOption);
+                }
+                
+                if (index > 0) { // Don't add origin as drop
+                    const dropOption = document.createElement('option');
+                    dropOption.value = location;
+                    dropOption.textContent = location;
+                    dropSelect.appendChild(dropOption);
+                }
+            });
+        }
+
+        // Edit ride function
+        async function editRide(rideId) {
+            try {
+                // Fetch ride details
+                const response = await fetch(`/rides/${rideId}`);
+                if (response.ok) {
+                    const ride = await response.json();
+                    
+                    // Populate form
+                    document.getElementById('editRideId').value = ride.id;
+                    document.getElementById('editOrigin').value = ride.origin;
+                    document.getElementById('editDestination').value = ride.destination;
+                    document.getElementById('editDepartureTime').value = ride.departureTime.slice(0, 16); // Format for datetime-local
+                    document.getElementById('editAvailableSeats').value = ride.availableSeats;
+                    document.getElementById('editPrice').value = ride.price || '';
+                    document.getElementById('editPriceType').value = ride.priceType || 'PER_PERSON';
+                    document.getElementById('editDescription').value = ride.description || '';
+                    
+                    openModal('editRideModal');
+                } else {
+                    showNotification('Failed to load ride details.', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading ride:', error);
+                showNotification('Error loading ride details.', 'error');
+            }
+        }
+
+        // Delete ride function
+        async function deleteRide(rideId) {
+            if (confirm('Are you sure you want to delete this ride?')) {
+                try {
+                    const response = await fetch(`/rides/${rideId}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    if (response.ok) {
+                        showNotification('Ride deleted successfully!', 'success');
+                        loadMyRides(); // Refresh the list
+                    } else {
+                        showNotification('Failed to delete ride.', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error deleting ride:', error);
+                    showNotification('Error deleting ride.', 'error');
+                }
+            }
+        }
+
+        // Chat functionality
+        function openChat(rideId, receiverId, receiverName) {
+            document.getElementById('chatRideId').value = rideId;
+            document.getElementById('chatReceiverId').value = receiverId;
+            document.getElementById('chatWithUser').textContent = receiverName;
+            
+            // Load existing messages
+            loadChatMessages(rideId);
+            
+            openModal('chatModal');
+        }
+
+        // Load chat messages for a ride
+        async function loadChatMessages(rideId) {
+            try {
+                const response = await fetch(`/chats/ride/${rideId}`);
+                if (response.ok) {
+                    const messages = await response.json();
+                    displayChatMessages(messages);
+                } else {
+                    console.error('Failed to load chat messages');
+                }
+            } catch (error) {
+                console.error('Error loading chat messages:', error);
+            }
+        }
+
+        // Display chat messages
+        function displayChatMessages(messages) {
+            const messagesContainer = document.getElementById('chatMessages');
+            messagesContainer.innerHTML = '';
+
+            messages.forEach(message => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `chat-message ${message.sender.id === currentUserId ? 'sent' : 'received'}`;
+                
+                messageDiv.innerHTML = `
+                    <div class="message-content">${message.message}</div>
+                    <div class="message-info">
+                        <span class="sender">${message.sender.fullName}</span>
+                        <span class="timestamp">${new Date(message.timestamp).toLocaleString()}</span>
+                    </div>
+                `;
+                
+                messagesContainer.appendChild(messageDiv);
+            });
+
+            // Scroll to bottom
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Load chats section
+        async function loadChats() {
+            try {
+                const response = await fetch('/chats/conversations');
+                if (response.ok) {
+                    const conversations = await response.json();
+                    displayConversations(conversations);
+                } else {
+                    console.error('Failed to load conversations');
+                }
+            } catch (error) {
+                console.error('Error loading conversations:', error);
+            }
+        }
+
+        // Display conversations in the chats section
+        function displayConversations(conversations) {
+            const container = document.getElementById('chatsList');
+            
+            if (conversations.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>No conversations yet. Start chatting with ride owners or passengers!</p></div>';
+                return;
+            }
+
+            const conversationsHtml = conversations.map(conv => `
+                <div class="conversation-item" onclick="openChat(${conv.rideId}, ${conv.otherUserId}, '${conv.otherUserName}')">
+                    <div class="conversation-info">
+                        <h4>${conv.otherUserName}</h4>
+                        <p>Ride: ${conv.rideOrigin} → ${conv.rideDestination}</p>
+                        <p class="last-message">${conv.lastMessage || 'No messages yet'}</p>
+                    </div>
+                    <div class="conversation-meta">
+                        <span class="timestamp">${conv.lastMessageTime ? new Date(conv.lastMessageTime).toLocaleDateString() : ''}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = conversationsHtml;
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '/logout';
+            }
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Edit Ride Form Handler
+        document.getElementById('editRideForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const rideData = Object.fromEntries(formData.entries());
+            const rideId = rideData.id;
+            delete rideData.id; // Remove id from the body
+
+            try {
+                const response = await fetch(`/rides/${rideId}`, {
+                    method: 'PUT',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(rideData)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showNotification('Ride updated successfully!', 'success');
+                    closeModal('editRideModal');
+                    loadMyRides(); // Refresh the list
+                } else {
+                    const errorText = await response.text();
+                    showNotification(`Failed to update ride: ${response.status}`, 'error');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showNotification(`Network error: ${error.message}`, 'error');
+            }
+        });
+
+        // Book Ride Form Handler
+        document.getElementById('bookRideForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const bookingData = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/bookings/book', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(bookingData)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    showNotification('Booking request sent! Waiting for ride owner confirmation. You will be notified once the owner responds.', 'success');
+                    closeModal('bookRideModal');
+                } else {
+                    const errorText = await response.text();
+                    showNotification(`Failed to book ride: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showNotification(`Network error: ${error.message}`, 'error');
+            }
+        });
+
+        // Chat form handler
+        document.getElementById('chatForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const chatData = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/chats/send', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(chatData)
+                });
+
+                if (response.ok) {
+                    const newMessage = await response.json();
+                    
+                    // Add the new message to the chat
+                    const messagesContainer = document.getElementById('chatMessages');
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'chat-message sent';
+                    
+                    messageDiv.innerHTML = `
+                        <div class="message-content">${newMessage.message}</div>
+                        <div class="message-info">
+                            <span class="sender">You</span>
+                            <span class="timestamp">${new Date(newMessage.timestamp).toLocaleString()}</span>
+                        </div>
+                    `;
+                    
+                    messagesContainer.appendChild(messageDiv);
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    
+                    // Clear the input
+                    document.getElementById('chatMessage').value = '';
+                } else {
+                    const errorText = await response.text();
+                    showNotification(`Failed to send message: ${errorText}`, 'error');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showNotification(`Network error: ${error.message}`, 'error');
+            }
+        });
+
+        // Create Alert Form Handler
+        document.getElementById('createAlertForm').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const formData = new FormData(event.target);
+            const alertData = Object.fromEntries(formData.entries());
+
+            console.log('Submitting alert data:', alertData);
+
+            try {
+                const response = await fetch('/alerts/create', {
+                    method: 'POST',
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(alertData)
+                });
+
+                console.log('Response status:', response.status);
+                console.log('Response headers:', response.headers);
+
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Success result:', result);
+                    showNotification('Alert created successfully!', 'success');
+                    event.target.reset();
+                    loadAlerts(); // Refresh alerts list
+                } else {
+                    const errorText = await response.text();
+                    console.error('Error response:', errorText);
+                    showNotification(`Failed to create alert: ${response.status} - ${errorText}`, 'error');
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showNotification(`Network error: ${error.message}`, 'error');
+            }
+        });
+
+        // Load Alerts
+        async function loadAlerts() {
+            console.log('Loading alerts...');
+            try {
+                const response = await fetch(`/alerts/my`);
+                if (response.ok) {
+                    const alerts = await response.json();
+                    console.log('My alerts:', alerts);
+                    displayAlerts(alerts, 'alertsList');
+                } else {
+                    const errorText = await response.text();
+                    console.error('Load my alerts error:', errorText);
+                    document.getElementById('alertsList').innerHTML = '<div class="no-alerts">Failed to load alerts.</div>';
+                }
+            } catch (error) {
+                console.error('Network error:', error);
+                showNotification('Failed to load your alerts.', 'error');
+            }
+        }
+
+        // Display alerts function
+        function displayAlerts(alerts, containerId) {
+            const container = document.getElementById(containerId);
+            if (alerts.length === 0) {
+                container.innerHTML = '<div class="no-alerts"><i class="fas fa-info-circle"></i> You have no active alerts.</div>';
+                return;
+            }
+
+            const alertsHtml = alerts.map(alert => `
+                <div class="alert-card">
+                    <div class="alert-header">
+                        <span class="route">
+                            <i class="fas fa-map-marker-alt"></i> ${alert.origin} 
+                            <i class="fas fa-arrow-right"></i> 
+                            <i class="fas fa-flag-checkered"></i> ${alert.destination}
+                        </span>
+                    </div>
+                    <div class="alert-details">
+                        <div class="alert-contact">
+                            <strong>Contact:</strong> ${alert.user.fullName} (${alert.user.email})
+                            ${alert.user.phoneNumber ? `| Phone: ${alert.user.phoneNumber}` : ''}
+                        </div>
+                        <div class="alert-actions">
+                            <button class="btn-danger" onclick="deleteAlert(${alert.id})">
+                                <i class="fas fa-trash"></i> Delete Alert
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = alertsHtml;
+        }
+
+        // Delete alert function
+        async function deleteAlert(alertId) {
+            if (confirm('Are you sure you want to delete this alert?')) {
+                try {
+                    const response = await fetch(`/alerts/${alertId}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    if (response.ok) {
+                        showNotification('Alert deleted successfully!', 'success');
+                        loadAlerts(); // Refresh the list
+                    } else {
+                        showNotification('Failed to delete alert.', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error deleting alert:', error);
+                    showNotification('Error deleting alert.', 'error');
+                }
+            }
+        }
+
+        // Notification Functions
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/notifications');
+                if (response.ok) {
+                    const notifications = await response.json();
+                    displayNotifications(notifications);
+                } else {
+                    console.error('Failed to load notifications');
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+
+        function displayNotifications(notifications) {
+            const container = document.getElementById('notificationsList');
+            if (notifications.length === 0) {
+                container.innerHTML = '<div class="no-notifications"><i class="fas fa-info-circle"></i> No notifications yet.</div>';
+                return;
+            }
+
+            const notificationsHtml = notifications.map(notification => `
+                <div class="notification-item ${notification.read ? 'read' : 'unread'}" 
+                     onclick="markNotificationRead(${notification.id})">
+                    <div class="notification-header">
+                        <h4><i class="fas fa-${getNotificationIcon(notification.type)}"></i> ${notification.title}</h4>
+                        <span class="notification-time">${new Date(notification.createdAt).toLocaleString()}</span>
+                    </div>
+                    <p class="notification-message">${notification.message}</p>
+                    ${notification.type === 'RIDE_ALERT' ? 
+                        `<div class="notification-actions">
+                            <button class="btn-primary" onclick="goToFindRides('${notification.rideOrigin}', '${notification.rideDestination}')">
+                                <i class="fas fa-search"></i> Find Rides
+                            </button>
+                        </div>` : ''
+                    }
+                </div>
+            `).join('');
+            
+            container.innerHTML = notificationsHtml;
+        }
+
+        function getNotificationIcon(type) {
+            const iconMap = {
+                'BOOKING_REQUEST': 'user-plus',
+                'BOOKING_CONFIRMED': 'check-circle',
+                'BOOKING_REJECTED': 'times-circle',
+                'RIDE_UPDATE': 'edit',
+                'RIDE_ALERT': 'bell',
+                'GENERAL': 'info-circle'
+            };
+            return iconMap[type] || 'info-circle';
+        }
+
+        async function markNotificationRead(notificationId) {
+            try {
+                const response = await fetch(`/notifications/${notificationId}/read`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    // Refresh notifications and badge
+                    loadNotifications();
+                    updateNotificationBadge();
+                }
+            } catch (error) {
+                console.error('Error marking notification as read:', error);
+            }
+        }
+
+        async function markAllNotificationsRead() {
+            try {
+                const response = await fetch('/notifications/mark-all-read', {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    loadNotifications();
+                    updateNotificationBadge();
+                    showNotification('All notifications marked as read!', 'success');
+                }
+            } catch (error) {
+                console.error('Error marking all notifications as read:', error);
+            }
+        }
+
+        function goToFindRides(origin, destination) {
+            // Switch to find rides section
+            showSection('find-rides');
+            
+            // Pre-fill the form with the alert criteria
+            document.getElementById('findOrigin').value = origin || '';
+            document.getElementById('findDestination').value = destination || '';
+            
+            // Auto-search for rides
+            if (origin && destination) {
+                setTimeout(() => {
+                    document.getElementById('findRidesForm').dispatchEvent(new Event('submit'));
+                }, 100);
+            }
+        }
+
+        async function loadPendingBookings() {
+            try {
+                const response = await fetch('/bookings/pending');
+                if (response.ok) {
+                    const bookings = await response.json();
+                    displayPendingBookings(bookings);
+                }
+            } catch (error) {
+                console.error('Error loading pending bookings:', error);
+            }
+        }
+
+        function displayPendingBookings(bookings) {
+            const container = document.getElementById('pendingBookingsContent');
+            if (bookings.length === 0) {
+                container.innerHTML = '<div class="no-bookings"><i class="fas fa-info-circle"></i> No pending booking requests.</div>';
+                return;
+            }
+
+            const bookingsHtml = bookings.map(booking => `
+                <div class="booking-request">
+                    <div class="booking-header">
+                        <span class="passenger-name">
+                            <i class="fas fa-user"></i> ${booking.user.fullName} (${booking.user.username})
+                        </span>
+                        <span class="seats-requested">
+                            <i class="fas fa-users"></i> ${booking.seatsBooked} seat(s)
+                        </span>
+                    </div>
+                    <div class="booking-details">
+                        <div class="ride-info">
+                            <i class="fas fa-route"></i> ${booking.ride.origin} → ${booking.ride.destination}
+                            <br>
+                            <i class="fas fa-clock"></i> ${new Date(booking.ride.departureTime).toLocaleString()}
+                        </div>
+                        <div class="contact-info">
+                            <i class="fas fa-envelope"></i> ${booking.user.email}
+                            ${booking.user.phoneNumber ? `<br><i class="fas fa-phone"></i> ${booking.user.phoneNumber}` : ''}
+                        </div>
+                    </div>
+                    <div class="booking-actions">
+                        <button class="btn-primary" onclick="confirmBooking(${booking.id})">
+                            <i class="fas fa-check"></i> Confirm
+                        </button>
+                        <button class="btn-danger" onclick="rejectBooking(${booking.id})">
+                            <i class="fas fa-times"></i> Reject
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = bookingsHtml;
+        }
+
+        async function confirmBooking(bookingId) {
+            if (confirm('Are you sure you want to confirm this booking?')) {
+                try {
+                    const response = await fetch(`/bookings/${bookingId}/confirm`, {
+                        method: 'POST'
+                    });
+                    
+                    if (response.ok) {
+                        showNotification('Booking confirmed successfully!', 'success');
+                        loadPendingBookings();
+                        loadNotifications();
+                    } else {
+                        const errorText = await response.text();
+                        showNotification(`Failed to confirm booking: ${errorText}`, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error confirming booking:', error);
+                    showNotification('Error confirming booking.', 'error');
+                }
+            }
+        }
+
+        async function rejectBooking(bookingId) {
+            if (confirm('Are you sure you want to reject this booking?')) {
+                try {
+                    const response = await fetch(`/bookings/${bookingId}/reject`, {
+                        method: 'POST'
+                    });
+                    
+                    if (response.ok) {
+                        showNotification('Booking rejected successfully!', 'success');
+                        loadPendingBookings();
+                        loadNotifications();
+                    } else {
+                        const errorText = await response.text();
+                        showNotification(`Failed to reject booking: ${errorText}`, 'error');
+                    }
+                } catch (error) {
+                    console.error('Error rejecting booking:', error);
+                    showNotification('Error rejecting booking.', 'error');
+                }
+            }
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modals = ['editRideModal', 'bookRideModal', 'chatModal'];
+            modals.forEach(modalId => {
+                const modal = document.getElementById(modalId);
+                if (event.target === modal) {
+                    closeModal(modalId);
+                }
+            });
+        }
+
+        // Notification system
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-circle' : 'info-circle'}"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 100);
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 3000);
+        }
+
+        // Auto-refresh notifications every 30 seconds
+        function startNotificationPolling() {
+            // Initial load
+            updateNotificationBadge();
+            
+            // Poll every 30 seconds
+            setInterval(() => {
+                updateNotificationBadge();
+            }, 30000);
+        }
+
+        // Update notification badge with unread count
+        async function updateNotificationBadge() {
+            try {
+                const response = await fetch('/notifications/unread/count');
+                if (response.ok) {
+                    const count = await response.json();
+                    const badge = document.getElementById('notificationBadge');
+                    
+                    if (count > 0) {
+                        badge.textContent = count;
+                        badge.style.display = 'inline-block';
+                        
+                        // Show browser notification if supported
+                        if (Notification.permission === 'granted' && count > (window.lastNotificationCount || 0)) {
+                            showBrowserNotification('New CarPooling Notification', 'You have new notifications!');
+                        }
+                        
+                        window.lastNotificationCount = count;
+                    } else {
+                        badge.style.display = 'none';
+                        window.lastNotificationCount = 0;
+                    }
+                }
+            } catch (error) {
+                console.error('Error updating notification badge:', error);
+            }
+        }
+
+        // Show browser notification
+        function showBrowserNotification(title, message) {
+            if (Notification.permission === 'granted') {
+                new Notification(title, {
+                    body: message,
+                    icon: '/favicon.ico', // Add your app icon
+                    badge: '/favicon.ico'
+                });
+            }
+        }
+
+        // Request notification permission
+        function requestNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().then(permission => {
+                    if (permission === 'granted') {
+                        showNotification('Browser notifications enabled! You will receive alerts when rides become available.', 'success');
+                    }
+                });
+            }
+        }
+
+        // Initialize notification system on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadMyRides();
+            startNotificationPolling();
+            
+            // Request notification permission after a short delay
+            setTimeout(requestNotificationPermission, 2000);
+        });
+    </script>
+    
+    <!-- Chatbot integration -->
+    <div id="chatbot-icon" style="position:fixed;bottom:20px;right:20px;z-index:1000;cursor:pointer;">
+      <img src="https://cdn-icons-png.flaticon.com/512/4712/4712035.png" width="60" alt="Chatbot" />
+    </div>
+    <div id="chatbot-window" style="display:none;position:fixed;bottom:90px;right:20px;width:350px;height:400px;background:#fff;border:1px solid #ccc;z-index:1001;box-shadow:0 2px 8px #888;border-radius:8px;">
+      <div id="chatbot-messages" style="height:340px;overflow-y:auto;padding:10px;font-size:15px;"></div>
+      <div style="display:flex;align-items:center;padding:5px;">
+        <input id="chatbot-input" type="text" style="flex:1;margin-right:5px;" placeholder="Ask me anything about carpooling..." />
+        <button onclick="sendChatbot()" style="padding:4px 10px;">Send</button>
+      </div>
+    </div>
+    <script>
+    document.getElementById('chatbot-icon').onclick = function() {
+      var win = document.getElementById('chatbot-window');
+      win.style.display = win.style.display === 'none' ? 'block' : 'none';
+    };
+    function sendChatbot() {
+      var input = document.getElementById('chatbot-input');
+      var msg = input.value;
+      if (!msg) return;
+      var messages = document.getElementById('chatbot-messages');
+      messages.innerHTML += `<div><b>You:</b> ${msg}</div>`;
+      fetch('http://localhost:5000/ask', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        credentials: 'include',
+        body: JSON.stringify({question: msg})
+      })
+      .then(res => res.json())
+      .then(data => {
+        messages.innerHTML += `<div><b>Bot:</b> ${data.answer || data}</div>`;
+        input.value = '';
+        messages.scrollTop = messages.scrollHeight;
+      })
+      .catch(() => {
+        messages.innerHTML += `<div><b>Bot:</b> Sorry, the chatbot is unavailable.</div>`;
+      });
+    }
+    </script>
+</body>
+</html>
